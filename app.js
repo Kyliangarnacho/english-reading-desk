@@ -25,9 +25,11 @@
     const picks = priority.filter(s => s.text.length > 90).slice(0, 2);
     const latest = data.articles.at(-1);
     const bankDescription = window.StudySignals.describe();
-    setContent(`<div class="page-heading study-heading"><h1>2027 考研看板</h1><p>英语一与华南理工大学信号与系统</p></div>
+    const mathDescription = window.StudyMath?.describe() || '数学一分类题库';
+    setContent(`<div class="page-heading study-heading"><h1>2027 考研看板</h1></div>
       <section class="study-subject-grid" aria-label="学科入口">
         <article class="study-subject-card study-subject-english"><h2>英语一</h2><p>试卷练习、外刊阅读与个人积累</p><div class="study-subject-links"><a class="btn-main" href="#exams">做英语试卷</a><a href="#reading">外刊阅读</a></div></article>
+        <article class="study-subject-card study-subject-math"><h2>数学一</h2><p>${esc(mathDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#math">按题型练数学</a></div></article>
         <article class="study-subject-card study-subject-signals"><h2>信号与系统</h2><p>${esc(bankDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#signals">按题型练真题</a></div></article>
       </section>
       <section aria-labelledby="english-resources"><div class="section-top"><div><h2 id="english-resources">英语阅读与积累</h2></div></div>
@@ -88,14 +90,15 @@
   function currentRoute() { const [page, id] = location.hash.replace(/^#/, '').split('/'); return {page: page || 'home', id}; }
   function route() {
     const {page, id} = currentRoute();
-    const nav = {article:'reading', exam:'exams', signal:'signals'}[page] || page;
+    const nav = {article:'reading', exam:'exams', signal:'signals', 'math-question':'math'}[page] || page;
     if (page !== 'exam') { document.body.classList.remove('exam-active'); $('#main').classList.remove('exam-main'); }
     document.querySelectorAll('[data-nav]').forEach(a => { a.classList.toggle('active', a.dataset.nav === nav); if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const title = {home:'学科总览',reading:'外刊阅读',article:'外刊阅读',collection:'个人积累',saved:'我的收藏',about:'阅读说明',exams:'英语试卷',exam:'英语试卷',signals:'信号与系统',signal:'信号与系统'}[page] || '学科总览';
+    const title = {home:'学科总览',reading:'外刊阅读',article:'外刊阅读',collection:'个人积累',saved:'我的收藏',about:'阅读说明',exams:'英语试卷',exam:'英语试卷',signals:'信号与系统',signal:'信号与系统',math:'数学一','math-question':'数学一'}[page] || '学科总览';
     $('#breadcrumb').textContent = '考研看板 / ' + title;
     document.title = title + ' · 2027 考研看板';
     if (page === 'exams' || page === 'exam') window.EnglishExamDesk.render(page === 'exam' ? id : null);
     else if (page === 'signals' || page === 'signal') window.StudySignals.render($('#main'), page, id);
+    else if (page === 'math' || page === 'math-question') window.StudyMath.render($('#main'), page, id);
     else if (page === 'article') article(id);
     else if (page === 'reading') reading();
     else if (page === 'collection' || page === 'saved') { if (['sentences','words','phrases','articles'].includes(id)) state.kind = id; if (state.kind === 'articles' && page !== 'saved') state.kind = 'sentences'; collection(page === 'saved'); }
@@ -103,7 +106,7 @@
     else home();
     updateCounts();
   }
-  const isDashboardRoute = () => ['home','signals','signal'].includes(currentRoute().page);
+  const isDashboardRoute = () => ['home','signals','signal','math','math-question'].includes(currentRoute().page);
   function updateCounts() {
     $('#saved-count').textContent = state.saved.size;
     $('#article-count').textContent = data.articles.length;
