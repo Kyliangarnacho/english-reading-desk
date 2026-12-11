@@ -1,0 +1,163 @@
+.study-subject-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.study-subject-politics {
+  border-top: 3px solid var(--orange);
+}
+
+.politics-desk {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.politics-desk .back-link {
+  font-size: .9rem;
+  margin-bottom: 18px;
+}
+
+.politics-catalog {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.politics-catalog a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  min-height: 64px;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.politics-catalog a:hover {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+
+.politics-catalog span,
+.politics-category header span,
+.politics-sources {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.politics-paper-heading {
+  margin-bottom: 16px;
+}
+
+.politics-jump {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-bottom: 17px;
+  padding: 8px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.politics-jump select {
+  min-width: 138px;
+  padding: 0 8px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.politics-jump button {
+  min-height: 44px;
+  font-size: .9rem;
+}
+
+.politics-category + .politics-category {
+  margin-top: 26px;
+}
+
+.politics-category header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.politics-category h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.politics-exercise {
+  margin-bottom: 10px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.politics-exercise h3 {
+  margin-bottom: 7px;
+  font-size: 1rem;
+}
+
+.politics-image {
+  width: 100%;
+}
+
+.politics-image img {
+  width: 100%;
+}
+
+.politics-answer {
+  margin-top: 9px;
+}
+
+.politics-answer summary {
+  font-weight: 600;
+}
+
+.politics-key {
+  margin-bottom: 8px;
+  color: var(--green);
+}
+
+.politics-key strong {
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.politics-paper-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1440px) {
+  .study-subject-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 820px) {
+  .politics-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .politics-desk { margin-inline: -10px; }
+  .politics-exercise { padding: 10px 6px 7px; }
+  .politics-exercise h3 { margin-left: 4px; }
+  .politics-exercise { scroll-margin-top: 48px; }
+  .politics-answer .signal-answer-body { padding: 7px 4px 1px; }
+}
+
+@media (max-width: 510px) {
+  .study-subject-grid { grid-template-columns: 1fr; }
+}
