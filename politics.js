@@ -1,7 +1,6 @@
 'use strict';
 (() => {
-  const data = window.POLITICS_DATA;
-  const papers = data?.papers || [];
+  const sets = window.POLITICS_DATA || [];
   const categories = [
     { name: '单项选择题', first: 1, last: 16 },
     { name: '多项选择题', first: 17, last: 33 },
@@ -10,13 +9,15 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => (
     {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]
   ));
-  const paperUrl = paper => `#politics/${paper.number}`;
+  // Keep existing Xiao 8 bookmarks valid.
+  const paperId = (set, paper) => set.id === 'xiao8' ? String(paper.number) : `${set.id}-${paper.number}`;
   const questionId = number => `politics-question-${number}`;
   const paperName = paper => paper.title || `第 ${paper.number} 卷`;
 
   function describe() {
+    const papers = sets.flatMap(set => set.papers);
     const total = papers.reduce((sum, paper) => sum + paper.questions.length, 0);
-    return total ? `27 肖八 · ${papers.length} 卷 · ${total} 题` : '27 肖八逐题练习';
+    return total ? `肖四、肖八 · ${papers.length} 卷 · ${total} 题` : '政治逐题练习';
   }
 
   function clipsHtml(clips, label) {
@@ -35,7 +36,7 @@
     return `<p class="signal-source">${escape(name)} · PDF 第 ${pages} 页</p>`;
   }
 
-  function exercise(question) {
+  function exercise(question, answerSource) {
     const label = `第 ${question.number} 题`;
     const id = questionId(question.number);
     return `<article class="politics-exercise" id="${id}" aria-labelledby="${id}-heading">
@@ -46,7 +47,7 @@
         <div class="signal-answer-body">
           ${question.answer ? `<p class="politics-key">参考答案 <strong>${escape(question.answer)}</strong></p>` : ''}
           ${clipsHtml(question.answerClips, label + '参考答案及解析')}
-          ${sourceLine(data.answerSource, question.answerClips)}
+          ${sourceLine(answerSource, question.answerClips)}
         </div>
       </details>
     </article>`;
@@ -56,19 +57,23 @@
     main.innerHTML = `<section class="politics-desk">
       <a class="back-link" href="#home">‹ 学科总览</a>
       <header class="page-heading">
-        <h1>${escape(data?.title || '27 肖八')}</h1>
-        <p>${papers.length ? '选卷后按原题号练习，每题下方可随时展开答案及解析。' : '试卷资料暂不可用。'}</p>
+        <h1>政治试卷</h1>
+        <p>${sets.length ? '选卷后按原题号练习，每题下方可随时展开答案及解析。' : '试卷资料暂不可用。'}</p>
       </header>
-      <nav class="politics-catalog" aria-label="试卷目录">
-        ${papers.map(paper => `<a href="${paperUrl(paper)}">
-          <strong>${escape(paperName(paper))}</strong><span>${paper.questions.length} 题</span>
-        </a>`).join('')}
-      </nav>
+      ${sets.map(set => `<section class="politics-category">
+        <header><h2>${escape(set.title)}</h2></header>
+        <nav class="politics-catalog" aria-label="${escape(set.title)}">
+          ${set.papers.map(paper => `<a href="#politics/${paperId(set, paper)}">
+            <strong>${escape(paperName(paper))}</strong><span>${paper.questions.length} 题</span>
+          </a>`).join('')}
+        </nav>
+      </section>`).join('')}
     </section>`;
   }
 
   function render(main, id) {
-    const paper = papers.find(item => String(item.number) === id);
+    const set = sets.find(group => group.papers.some(item => paperId(group, item) === id));
+    const paper = set?.papers.find(item => paperId(set, item) === id);
     if (!paper) {
       catalog(main);
       return;
@@ -77,11 +82,11 @@
       ...category,
       questions: paper.questions.filter(item => item.number >= category.first && item.number <= category.last)
     }));
-    const adjacent = papers.filter(item => Math.abs(item.number - paper.number) === 1);
+    const adjacent = set.papers.filter(item => Math.abs(item.number - paper.number) === 1);
     main.innerHTML = `<section class="politics-desk">
-      <a class="back-link" href="#politics">‹ ${escape(data.title)} · 试卷目录</a>
+      <a class="back-link" href="#politics">‹ 政治试卷目录</a>
       <header class="page-heading politics-paper-heading">
-        <h1>${escape(paperName(paper))}</h1>
+        <h1>${escape(set.title)} · ${escape(paperName(paper))}</h1>
         <p>${paper.questions.length} 题 · 点图可放大</p>
       </header>
       <form class="politics-jump" aria-label="题号定位">
@@ -96,12 +101,12 @@
       </form>
       ${grouped.map(category => `<section class="politics-category" aria-labelledby="politics-category-${category.first}">
         <header><h2 id="politics-category-${category.first}">${category.name}</h2><span>${category.first}–${category.last} 题</span></header>
-        ${category.questions.map(exercise).join('')}
+        ${category.questions.map(question => exercise(question, set.answerSource)).join('')}
       </section>`).join('')}
-      <p class="politics-sources">题面来源　${escape(data.questionSource)}</p>
+      <p class="politics-sources">题面来源　${escape(set.questionSource)}</p>
       <nav class="politics-paper-nav" aria-label="换卷">
         <a class="btn-quiet" href="#politics">试卷目录</a>
-        ${adjacent.map(item => `<a class="btn-quiet" href="${paperUrl(item)}">${escape(paperName(item))}</a>`).join('')}
+        ${adjacent.map(item => `<a class="btn-quiet" href="#politics/${paperId(set, item)}">${escape(paperName(item))}</a>`).join('')}
       </nav>
     </section>`;
     main.querySelector('.politics-jump').addEventListener('submit', event => {

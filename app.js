@@ -26,11 +26,11 @@
     const latest = data.articles.at(-1);
     const bankDescription = window.StudySignals.describe();
     const mathDescription = window.StudyMath?.describe() || '数学一分类题库';
-    const politicsDescription = window.StudyPolitics?.describe() || '27 肖八逐题练习';
+    const politicsDescription = window.StudyPolitics?.describe() || '肖四、肖八逐题练习';
     setContent(`<div class="page-heading study-heading"><h1>2027 考研看板</h1></div>
       <section class="study-subject-grid" aria-label="学科入口">
         <article class="study-subject-card study-subject-english"><h2>英语一</h2><p>试卷练习、外刊阅读与个人积累</p><div class="study-subject-links"><a class="btn-main" href="#exams">做英语试卷</a><a href="#reading">外刊阅读</a></div></article>
-        <article class="study-subject-card study-subject-politics"><h2>政治</h2><p>${esc(politicsDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#politics">做肖八</a></div></article>
+        <article class="study-subject-card study-subject-politics"><h2>政治</h2><p>${esc(politicsDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#politics">做政治试卷</a></div></article>
         <article class="study-subject-card study-subject-math"><h2>数学一</h2><p>${esc(mathDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#math">按题型练数学</a></div></article>
         <article class="study-subject-card study-subject-signals"><h2>信号与系统</h2><p>${esc(bankDescription)}</p><div class="study-subject-links"><a class="btn-main" href="#signals">按题型练真题</a></div></article>
       </section>
