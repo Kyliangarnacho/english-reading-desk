@@ -88,7 +88,7 @@
     return `<div class="exam-matching-sequence"><span>原卷排列顺序 · ${fixed.map(esc).join(' / ')} 已给定</span><div>${section.sequence.map(slot => typeof slot === 'number' ? `<button type="button" data-exam-action="jump" data-number="${slot}" aria-label="选择第${slot}空">${slot}${p.answers[slot] ? ' · ' + esc(p.answers[slot]) : ''}</button>` : `<b>${esc(slot)}</b>`).join('<i aria-hidden="true">→</i>')}</div></div>`;
   }
   function optionHTML(o,q,p,section) {
-    const matching = section.type === 'matching' && Array.isArray(section.sequence), value = p.answers[q.number] || '';
+    const matching = section.type === 'matching', value = p.answers[q.number] || '';
     if (matching && (section.sequence || []).filter(slot => typeof slot === 'string').includes(o.key)) return '';
     const text = matching ? o.text.split(/\s+/).slice(0,10).join(' ') + (o.text.split(/\s+/).length > 10 ? '…' : '') : o.text;
     return `<div class="exam-option-wrap"><label class="exam-option ${matching ? 'exam-matching-option' : ''} ${value === o.key ? 'selected' : ''} ${revealed(p,q) && o.key === q.answer ? 'correct-option' : ''}"><input type="radio" name="exam-q-${q.number}" value="${esc(o.key)}" data-exam-answer="${q.number}" ${value === o.key ? 'checked' : ''}><span class="exam-option-key">${esc(o.key)}</span><span class="exam-option-text" lang="en">${esc(text)}</span><span class="exam-option-check" aria-label="正确答案" ${revealed(p,q) && o.key === q.answer ? '' : 'hidden'}>✓</span></label>${o.meaning ? disclosure('gloss-'+q.number+'-'+o.key,matching ? '本段译文' : '词义',`<p>${esc(o.meaning)}</p>`,'exam-option-gloss') : ''}</div>`;
